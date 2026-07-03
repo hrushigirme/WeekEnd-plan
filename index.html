@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Weekend Plan? 😄</title>
+<style>
+  :root {
+    --pink: #ffd6e8;
+    --lilac: #e3d5ff;
+    --sky: #cdeafe;
+    --mint: #d4f8e8;
+    --peach: #ffe6d0;
+    --ink: #5a4a7a;
+    --accent: #ff8fb1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Poppins', 'Segoe UI', 'Trebuchet MS', system-ui, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(120deg, #ffe1f0 0%, #e7dbff 35%, #d5ecff 70%, #d6faec 100%);
+    background-size: 300% 300%;
+    animation: bgShift 16s ease infinite;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--ink);
+    cursor: default;
+  }
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ---------- floating background blobs / bubbles ---------- */
+  .bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(6px);
+    opacity: 0.5;
+    animation: floaty linear infinite;
+  }
+  @keyframes floaty {
+    0%   { transform: translateY(110vh) scale(0.7); opacity: 0; }
+    10%  { opacity: 0.5; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-15vh) scale(1.15); opacity: 0; }
+  }
+  .emoji-companion {
+    position: absolute;
+    font-size: 26px;
+    animation: floaty linear infinite;
+    opacity: 0.85;
+    filter: none;
+  }
+
+  /* ---------- card ---------- */
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 32px;
+    padding: 42px 34px 40px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(150, 120, 200, 0.28);
+    animation: cardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ---------- mascot ---------- */
+  .mascot {
+    font-size: 4rem;
+    display: inline-block;
+    line-height: 1;
+    transition: transform 0.12s ease-out;
+    will-change: transform;
+    user-select: none;
+  }
+  .mascot-shadow {
+    width: 70px; height: 12px;
+    margin: 4px auto 6px;
+    background: rgba(120, 100, 160, 0.18);
+    border-radius: 50%;
+    filter: blur(3px);
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 6px 0 6px;
+    background: linear-gradient(90deg, #ff8fb1, #a98cff, #6fc9ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle {
+    font-size: 1rem;
+    color: #7d6ca3;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 14px; position: relative; }
+
+  .btn {
+    border: none;
+    padding: 16px 20px;
+    border-radius: 18px;
+    font-size: 1.02rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    color: #4a3d6b;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #fff2f8, #ffe3ef);
+    box-shadow: 0 8px 20px rgba(255, 150, 190, 0.35), inset 0 0 0 1.5px rgba(255,255,255,0.8);
+    transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.18s ease;
+  }
+  .btn-yes:nth-child(2) {
+    background: linear-gradient(135deg, #eef4ff, #e3ecff);
+    box-shadow: 0 8px 20px rgba(150, 170, 255, 0.35), inset 0 0 0 1.5px rgba(255,255,255,0.8);
+  }
+  .btn-yes:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 28px rgba(255, 150, 190, 0.45), inset 0 0 0 1.5px rgba(255,255,255,0.9);
+  }
+  .btn-yes:active { transform: translateY(0) scale(0.98); }
+
+  .btn-no {
+    background: linear-gradient(135deg, #f3f0ff, #e9f6ff);
+    box-shadow: 0 6px 16px rgba(160, 170, 220, 0.35), inset 0 0 0 1.5px rgba(255,255,255,0.7);
+  }
+  /* The dodging button stays in the layout but moves via transform,
+     so it can never collapse the card or disappear. */
+  .btn-no.fleeing {
+    position: relative;
+    z-index: 40;
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.24s ease;
+    will-change: transform;
+  }
+  /* little sweat-drop puff left behind when it bolts */
+  .puff {
+    position: fixed;
+    z-index: 39;
+    pointer-events: none;
+    font-size: 18px;
+    transform: translate(-50%, -50%);
+    animation: puffFade 0.6s ease forwards;
+  }
+  @keyframes puffFade {
+    0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 0;   transform: translate(-50%, -80%) scale(1.4); }
+  }
+
+  .footer-note {
+    margin-top: 22px;
+    font-size: 0.82rem;
+    color: #a596c4;
+    font-style: italic;
+  }
+
+  /* ---------- floating tease messages ---------- */
+  .tease {
+    position: fixed;
+    z-index: 55;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #ff6f9c;
+    background: rgba(255,255,255,0.95);
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(255, 130, 170, 0.3);
+    pointer-events: none;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    animation: teasePop 1.2s ease forwards;
+  }
+  @keyframes teasePop {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+    18%  { opacity: 1; transform: translate(-50%, -70%) scale(1.05); }
+    70%  { opacity: 1; transform: translate(-50%, -110%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -150%) scale(0.9); }
+  }
+
+  /* ---------- cursor sparkle ---------- */
+  .spark {
+    position: fixed;
+    z-index: 90;
+    pointer-events: none;
+    font-size: 14px;
+    transform: translate(-50%, -50%);
+    animation: sparkFade 0.7s ease forwards;
+  }
+  @keyframes sparkFade {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(90deg); }
+  }
+
+  /* ---------- celebration overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    overflow: hidden;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .overlay.movie {
+    background: radial-gradient(circle at 50% 30%, #fff0f6 0%, #ffd9ea 55%, #ffc2df 100%);
+  }
+  .overlay.travel {
+    background: radial-gradient(circle at 50% 30%, #eef7ff 0%, #d3ecff 55%, #bfe3ff 100%);
+  }
+  .overlay.catgif {
+    background: radial-gradient(circle at 50% 40%, #fff6fb 0%, #ffe6f3 55%, #ffd6ea 100%);
+  }
+  .cat-gif {
+    max-width: min(78vw, 420px);
+    max-height: 60vh;
+    border-radius: 24px;
+    box-shadow: 0 18px 50px rgba(180, 120, 170, 0.4);
+    animation: popScale 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .cat-caption {
+    margin-top: 18px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #a24d86;
+  }
+
+  .overlay .big {
+    font-size: 5rem;
+    animation: popScale 0.7s cubic-bezier(0.34,1.56,0.64,1) both, floatY 3s ease-in-out infinite 0.7s;
+  }
+  @keyframes popScale { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+  .overlay h2 {
+    font-size: 1.8rem;
+    margin: 14px 0 8px;
+    color: #6a4b86;
+    max-width: 520px;
+  }
+  .overlay p {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #55407a;
+    background: rgba(255,255,255,0.6);
+    padding: 16px 24px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+    max-width: 460px;
+  }
+  .replay {
+    margin-top: 26px;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+    background: linear-gradient(135deg, #ff9ec4, #b79bff);
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(180,140,220,0.4);
+    transition: transform 0.15s ease;
+  }
+  .replay:hover { transform: translateY(-2px) scale(1.04); }
+
+  /* travel scene clouds */
+  .cloud {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.9;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translateX(-20vw); }
+    to   { transform: translateX(120vw); }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.6rem; }
+    .mascot { font-size: 3.2rem; }
+    .btn { font-size: 0.95rem; padding: 15px; }
+    .btn-no.fleeing { min-width: 160px; font-size: 0.9rem; }
+    .overlay h2 { font-size: 1.4rem; }
+    .overlay p { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+
+  <div class="card">
+    <div class="mascot" id="mascot">🐣</div>
+    <div class="mascot-shadow"></div>
+    <h1>Weekend Plan? 😄</h1>
+    <p class="subtitle">Pick what sounds fun — let's do something this weekend!</p>
+
+    <div class="options" id="options">
+      <button class="btn btn-yes" onclick="celebrate('movie')">🎬 Let's go for a movie</button>
+      <button class="btn btn-yes" onclick="celebrate('travel')">🌆 I feel like visiting some nice place in Bangalore</button>
+      <button class="btn btn-no" id="no1">💻 Can't come I have work to do</button>
+    </div>
+
+    <p class="footer-note">psst… one of these buttons is feeling a little shy 🙈</p>
+  </div>
+
+  <!-- Cat GIF intro (shown first when a fun option is picked) -->
+  <div class="overlay catgif" id="catOverlay">
+    <img src="cat.gif" alt="cat" class="cat-gif" />
+    <p class="cat-caption">Yaaay! 🐱💖</p>
+  </div>
+
+  <!-- Celebration overlays -->
+  <div class="overlay movie" id="movieOverlay">
+    <div class="big">🍿</div>
+    <h2>Movie mode: ON 🎬</h2>
+    <p>Awesome! Popcorn is now officially required 🍿😄</p>
+    <button class="replay" onclick="reset()">↺ Pick again</button>
+  </div>
+
+  <div class="overlay travel" id="travelOverlay">
+    <div class="big">🌆</div>
+    <h2>Let's explore Bangalore 🌿</h2>
+    <p>Adventure mode activated! 🌆✨</p>
+    <button class="replay" onclick="reset()">↺ Pick again</button>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     RESPONSE TRACKING (Google Sheets via Apps Script)
+     --- Only addition to the page. Does not affect UI/animations. ---
+  ============================================================ */
+  // 1) Paste your deployed Google Apps Script Web App URL below:
+  const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyIDa3no8SGjATr3wvgUqGNZaa4LDVrL6mcJNHprjExonuUOWifIAUk2VAV6UrR6Nw7/exec";
+
+  const VISITOR_KEY = "weekendPlanVisitorId";
+
+  // 4) Generate (or reuse) a unique visitor ID on first open.
+  function getVisitorId() {
+    let id;
+    try {
+      id = localStorage.getItem(VISITOR_KEY);
+      if (!id) {
+        id = "v-" + Date.now().toString(36) + "-" +
+             Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(VISITOR_KEY, id);
+      }
+    } catch (e) {
+      // localStorage unavailable (private mode) → ephemeral ID
+      id = "v-" + Date.now().toString(36) + "-" +
+           Math.random().toString(36).slice(2, 10);
+    }
+    return id;
+  }
+
+  // 5) Send the selected option to the Web App on EVERY click (no duplicate blocking).
+  //    A tiny in-memory guard only prevents an accidental double-fire from a single click.
+  let sending = false;
+  function trackResponse(selectedOption) {
+    if (!SHEET_WEBAPP_URL || SHEET_WEBAPP_URL === "PASTE_YOUR_WEB_APP_URL_HERE") {
+      console.warn("[tracking] No Web App URL configured — skipping.");
+      return;
+    }
+    if (sending) return;
+    sending = true;
+    setTimeout(function () { sending = false; }, 400);
+
+    const payload = {
+      visitorId: getVisitorId(),
+      selectedOption: selectedOption,
+      userAgent: navigator.userAgent
+    };
+
+    // text/plain avoids a CORS preflight so Apps Script accepts the POST directly.
+    // no-cors means we can't read the response, but the request still reaches the server.
+    fetch(SHEET_WEBAPP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function () {
+      console.log("[tracking] Response sent:", payload.selectedOption);
+    }).catch(function (err) {
+      console.error("[tracking] Send failed:", err);
+    });
+  }
+
+  // Initialize visitor ID as soon as the page opens.
+  getVisitorId();
+
+  /* ============================================================
+     BACKGROUND: floating pastel blobs + emoji companions
+  ============================================================ */
+  const bgLayer = document.getElementById('bgLayer');
+  const blobColors = ['#ffd0e6', '#dcd0ff', '#cfeeff', '#d3ffe9', '#ffe6cf'];
+  const companions = ['🌸', '🫧', '⭐', '🍃', '☁️', '✨', '🎈', '🧁'];
+
+  function spawnBlob() {
+    const el = document.createElement('div');
+    const isEmoji = Math.random() < 0.45;
+    if (isEmoji) {
+      el.className = 'emoji-companion';
+      el.textContent = companions[(Math.random() * companions.length) | 0];
+      el.style.fontSize = (18 + Math.random() * 22) + 'px';
+    } else {
+      el.className = 'blob';
+      const size = 40 + Math.random() * 90;
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.background = blobColors[(Math.random() * blobColors.length) | 0];
+    }
+    el.style.left = (Math.random() * 100) + 'vw';
+    const dur = 9 + Math.random() * 9;
+    el.style.animationDuration = dur + 's';
+    bgLayer.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000);
+  }
+  for (let i = 0; i < 10; i++) setTimeout(spawnBlob, i * 350);
+  setInterval(spawnBlob, 900);
+
+  /* ============================================================
+     MASCOT: reacts to cursor by looking / tilting toward it
+  ============================================================ */
+  const mascot = document.getElementById('mascot');
+  const mascotFaces = ['🐣', '🐥', '🐤'];
+  let mascotBase = { x: 0, y: 0 };
+
+  function updateMascotBase() {
+    const r = mascot.getBoundingClientRect();
+    mascotBase.x = r.left + r.width / 2;
+    mascotBase.y = r.top + r.height / 2;
+  }
+  window.addEventListener('load', updateMascotBase);
+  window.addEventListener('resize', updateMascotBase);
+
+  /* ============================================================
+     CURSOR SPARKLE TRAIL (throttled)
+  ============================================================ */
+  const sparkChars = ['✨', '⭐', '🌟', '💫'];
+  let lastSpark = 0;
+  function sparkle(x, y) {
+    const now = performance.now();
+    if (now - lastSpark < 45) return;
+    lastSpark = now;
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.textContent = sparkChars[(Math.random() * sparkChars.length) | 0];
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    s.style.fontSize = (10 + Math.random() * 10) + 'px';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 700);
+  }
+
+  /* ============================================================
+     DODGING BUTTONS (playful, intelligent, always on-screen)
+  ============================================================ */
+  const dodgers = [document.getElementById('no1')];
+  const isTouch = ('ontouchstart' in window) ||
+                  (navigator.maxTouchPoints > 0);
+  const smallScreen = Math.min(window.innerWidth, window.innerHeight) < 560;
+
+  // Responsive tuning: smaller hops/margins on phones so it never slams an edge
+  // and stays easy to see. Larger, jumpier on desktop.
+  const SAFE = smallScreen ? 90 : 160;   // proximity that triggers a dodge
+  const HOP  = smallScreen ? 110 : 200;  // base hop distance
+  const PAD  = smallScreen ? 12 : 24;    // margin kept from every window edge
+  const state = new Map();
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // Escalating "panic": the more it's chased, the wilder + more scared it gets.
+  let panic = 0;                       // 0..1, decays over time
+  let chaseCount = 0;                  // total dodges this round
+  const panicFaces = ['💻', '😅', '😰', '😱', '🥵', '🫣'];
+  setInterval(() => { panic = Math.max(0, panic - 0.06); }, 120);
+
+  // Approach: the button STAYS in the card layout (never removed from flow,
+  // so it can never disappear or collapse the card). We move it purely with
+  // transform: translate(offsetX, offsetY). The offset is always chosen so the
+  // button's real on-screen box stays fully inside the window with a margin.
+  //
+  // "home" = the button's natural rect when it is NOT translated.
+  function getHome(btn) {
+    const s = state.get(btn);
+    // Temporarily clear transform to read the true home rect.
+    const prev = btn.style.transform;
+    btn.style.transition = 'none';
+    btn.style.transform = 'none';
+    const r = btn.getBoundingClientRect();
+    btn.style.transform = prev;
+    // restore transition next frame
+    requestAnimationFrame(() => { btn.style.transition = ''; });
+    s.homeX = r.left;
+    s.homeY = r.top;
+    s.w = r.width;
+    s.h = r.height;
+  }
+
+  function activateDodger(btn) {
+    if (state.has(btn)) return;
+    const r = btn.getBoundingClientRect();
+    btn.classList.add('fleeing');
+    const s = { homeX: r.left, homeY: r.top, w: r.width, h: r.height, ox: 0, oy: 0 };
+    state.set(btn, s);
+  }
+
+  // Apply the current offset (ox, oy) plus a cute wobble/scale.
+  function applyPos(btn, s, spin, scale) {
+    const rot = (spin === undefined) ? 0 : spin;
+    const sc = (scale === undefined) ? 1 : scale;
+    btn.style.transform =
+      'translate(' + s.ox + 'px,' + s.oy + 'px) rotate(' + rot + 'deg) scale(' + sc + ')';
+  }
+
+  // Clamp the offset so the button's absolute box stays inside the window.
+  // Returns clamped {ox, oy}.
+  function clampOffset(s, ox, oy) {
+    // absolute left = homeX + ox  → must be within [PAD, innerWidth - w - PAD]
+    const minOx = PAD - s.homeX;
+    const maxOx = (window.innerWidth - s.w - PAD) - s.homeX;
+    const minOy = PAD - s.homeY;
+    const maxOy = (window.innerHeight - s.h - PAD) - s.homeY;
+    return {
+      ox: clamp(ox, Math.min(minOx, maxOx), Math.max(minOx, maxOx)),
+      oy: clamp(oy, Math.min(minOy, maxOy), Math.max(minOy, maxOy))
+    };
+  }
+
+  // Safety watchdog: re-clamp offset so the button is ALWAYS inside the window.
+  function keepInView(btn) {
+    const s = state.get(btn);
+    if (!s) return;
+    const c = clampOffset(s, s.ox, s.oy);
+    if (c.ox !== s.ox || c.oy !== s.oy) {
+      s.ox = c.ox; s.oy = c.oy;
+      applyPos(btn, s);
+    }
+  }
+
+  const teaseMsgs = [
+    "Nice try 😂",
+    "Not so fast 😜",
+    "Weekend work? Really? 🤨",
+    "That option seems unavailable 😆",
+    "Nope, catch me! 🏃",
+    "This button is ticklish 🤭",
+    "Pick a fun one instead 😄",
+  ];
+  let teaseIdx = 0, lastTease = 0;
+  function floatTease(x, y) {
+    const now = performance.now();
+    if (now - lastTease < 520) return;
+    lastTease = now;
+    const t = document.createElement('div');
+    t.className = 'tease';
+    t.textContent = teaseMsgs[teaseIdx % teaseMsgs.length];
+    teaseIdx++;
+    t.style.left = clamp(x, 80, window.innerWidth - 80) + 'px';
+    t.style.top = clamp(y - 18, 40, window.innerHeight - 20) + 'px';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1200);
+  }
+
+  // leave a little sweat-drop puff where the button just was
+  const puffChars = ['💨', '💦', '😮‍💨'];
+  function leavePuff(x, y) {
+    const p = document.createElement('div');
+    p.className = 'puff';
+    p.textContent = puffChars[(Math.random() * puffChars.length) | 0];
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 600);
+  }
+
+  // Throttle flee so it can't fire every animation frame.
+  let lastFlee = 0;
+  function flee(btn, cursorX, cursorY) {
+    const now = performance.now();
+    if (now - lastFlee < 150) return;   // ~6-7 dodges/sec — smooth & catchable
+    lastFlee = now;
+
+    let s = state.get(btn);
+    if (!s) { activateDodger(btn); s = state.get(btn); }
+
+    // Escalate panic gently; it decays over time in the interval above.
+    chaseCount++;
+    panic = Math.min(1, panic + 0.12);
+
+    // Current absolute center = home + current offset.
+    const curLeft = s.homeX + s.ox;
+    const curTop = s.homeY + s.oy;
+    const cx = curLeft + s.w / 2;
+    const cy = curTop + s.h / 2;
+
+    // Puff where it currently is.
+    leavePuff(cx, cy);
+
+    // Direction away from cursor.
+    let dx = cx - cursorX;
+    let dy = cy - cursorY;
+    let dist = Math.hypot(dx, dy);
+    if (dist < 1) {
+      const a = Math.random() * Math.PI * 2;
+      dx = Math.cos(a); dy = Math.sin(a); dist = 1;
+    }
+    dx /= dist; dy /= dist;
+
+    const hop = HOP * (1 + panic * 0.5);
+    const perpX = -dy, perpY = dx;
+    const wig = (Math.random() - 0.5) * (60 + panic * 80);
+
+    // Occasional cute "panic teleport" to a random valid offset.
+    const teleport = Math.random() < (0.1 + panic * 0.15);
+
+    let targetOx, targetOy;
+    if (teleport) {
+      // Pick a random absolute position within the safe area, convert to offset.
+      const maxX = Math.max(PAD, window.innerWidth - s.w - PAD);
+      const maxY = Math.max(PAD, window.innerHeight - s.h - PAD);
+      const absX = PAD + Math.random() * (maxX - PAD);
+      const absY = PAD + Math.random() * (maxY - PAD);
+      targetOx = absX - s.homeX;
+      targetOy = absY - s.homeY;
+    } else {
+      targetOx = s.ox + dx * hop + perpX * wig;
+      targetOy = s.oy + dy * hop + perpY * wig;
+    }
+
+    // Clamp the offset so the button ALWAYS stays fully in the window.
+    const c = clampOffset(s, targetOx, targetOy);
+    s.ox = c.ox; s.oy = c.oy;
+
+    // Cute shrink + gentle wobble.
+    const scale = clamp(1 - panic * 0.12, 0.88, 1);
+    const spin = (Math.random() - 0.5) * (6 + panic * 10);
+    applyPos(btn, s, spin, scale);
+    btn.style.boxShadow = '0 ' + (6 + panic * 10) + 'px ' + (16 + panic * 20) +
+      'px rgba(255, 130, 170, ' + (0.25 + panic * 0.35) + ')';
+
+    // Morph the face to look increasingly panicked.
+    const faceIdx = Math.min(panicFaces.length - 1, Math.floor(panic * (panicFaces.length - 1) + 0.5));
+    btn.textContent = panicFaces[faceIdx] + " Can't come I have work to do";
+
+    floatTease(cursorX, cursorY);
+  }
+
+  // When it's left alone for a moment, it calms down (face back to normal).
+  setInterval(() => {
+    if (panic <= 0.05) {
+      dodgers.forEach(btn => {
+        if (state.has(btn) && btn.textContent !== "💻 Can't come I have work to do") {
+          const s = state.get(btn);
+          btn.textContent = "💻 Can't come I have work to do";
+          applyPos(btn, s, 0, 1);
+        }
+      });
+    }
+  }, 400);
+
+  dodgers.forEach(btn => {
+    const h = (e) => {
+      if (!state.has(btn)) return;
+      const x = e.touches ? e.touches[0].clientX : e.clientX;
+      const y = e.touches ? e.touches[0].clientY : e.clientY;
+      flee(btn, x, y);
+    };
+    btn.addEventListener('mouseenter', h);
+    btn.addEventListener('mousemove', h);
+    btn.addEventListener('touchstart', (e) => {
+      if (state.has(btn)) e.preventDefault();
+      h(e);
+    }, { passive: false });
+
+    // First click: activate + flee. Subsequent clicks: keep fleeing.
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!state.has(btn)) activateDodger(btn);
+      const s = state.get(btn);
+      const cx = (e.clientX !== undefined) ? e.clientX : (s.homeX + s.ox + s.w / 2);
+      const cy = (e.clientY !== undefined) ? e.clientY : (s.homeY + s.oy + s.h / 2);
+      flee(btn, cx, cy);
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    dodgers.forEach(btn => {
+      const s = state.get(btn);
+      if (!s) return;
+      // Re-measure home (layout shifts on resize) and re-clamp offset.
+      getHome(btn);
+      const c = clampOffset(s, s.ox, s.oy);
+      s.ox = c.ox; s.oy = c.oy;
+      applyPos(btn, s);
+    });
+  });
+
+  /* ============================================================
+     GLOBAL POINTER LOOP (rAF-throttled → smooth 60fps)
+     handles: sparkle trail, mascot gaze, proximity dodging
+  ============================================================ */
+  let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+  let pending = false;
+
+  function onMove(e) {
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches[0]) return;
+    onMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+  }, { passive: true });
+
+  function frame() {
+    pending = false;
+    if (!mouse.active) return;
+
+    sparkle(mouse.x, mouse.y);
+
+    // mascot gaze
+    const gx = clamp((mouse.x - mascotBase.x) / 40, -8, 8);
+    const gy = clamp((mouse.y - mascotBase.y) / 40, -6, 6);
+    const tilt = clamp((mouse.x - mascotBase.x) / 60, -12, 12);
+    mascot.style.transform = 'translate(' + gx + 'px,' + gy + 'px) rotate(' + tilt + 'deg)';
+
+    // proximity dodge (only for buttons already activated by a click)
+    dodgers.forEach(btn => {
+      const s = state.get(btn);
+      if (!s) return;
+      keepInView(btn); // never let it sit outside the window
+      const cx = s.homeX + s.ox + s.w / 2;
+      const cy = s.homeY + s.oy + s.h / 2;
+      if (Math.hypot(cx - mouse.x, cy - mouse.y) < SAFE) flee(btn, mouse.x, mouse.y);
+    });
+  }
+
+  // Also re-check on load and resize.
+  window.addEventListener('load', () => dodgers.forEach(keepInView));
+
+  // mascot idle blink / hop
+  setInterval(() => {
+    mascot.textContent = mascotFaces[(Math.random() * mascotFaces.length) | 0];
+  }, 2200);
+
+  /* ============================================================
+     CELEBRATIONS
+  ============================================================ */
+  // Show the celebration screen for the chosen option.
+  function showCelebration(kind) {
+    if (kind === 'movie') {
+      document.getElementById('movieOverlay').style.display = 'flex';
+      confettiBurst(['🍿','🎬','🎉','⭐','🎥','🍭','😄']);
+    } else {
+      const ov = document.getElementById('travelOverlay');
+      ov.style.display = 'flex';
+      spawnClouds(ov);
+      confettiBurst(['🌆','✨','☁️','🌿','🎈','📸','🚗']);
+    }
+  }
+
+  let catTimer = null;
+  window.celebrate = function (kind) {
+    // --- Response tracking (added): record the selection ---
+    trackResponse(kind === 'movie'
+      ? "🎬 Let's go for a movie"
+      : "🌆 Let's visit some nice place in Bangalore");
+
+    // Show the cat GIF first, then transition to the celebration screen.
+    const cat = document.getElementById('catOverlay');
+    cat.style.display = 'flex';
+    if (catTimer) clearTimeout(catTimer);
+    catTimer = setTimeout(function () {
+      cat.style.display = 'none';
+      showCelebration(kind);
+    }, 2600); // cat GIF plays ~2.6s before the celebration screen
+  };
+
+  window.reset = function () {
+    if (catTimer) { clearTimeout(catTimer); catTimer = null; }
+    document.getElementById('catOverlay').style.display = 'none';
+    document.getElementById('movieOverlay').style.display = 'none';
+    const t = document.getElementById('travelOverlay');
+    t.style.display = 'none';
+    t.querySelectorAll('.cloud').forEach(c => c.remove());
+  };
+
+  function spawnClouds(container) {
+    for (let i = 0; i < 6; i++) {
+      const c = document.createElement('div');
+      c.className = 'cloud';
+      c.textContent = Math.random() < 0.5 ? '☁️' : '🏙️';
+      c.style.top = (10 + Math.random() * 70) + 'vh';
+      c.style.fontSize = (2 + Math.random() * 2.4) + 'rem';
+      c.style.animationDuration = (10 + Math.random() * 12) + 's';
+      c.style.animationDelay = (-Math.random() * 10) + 's';
+      c.style.opacity = 0.7 + Math.random() * 0.3;
+      container.appendChild(c);
+    }
+  }
+
+  function confettiBurst(set) {
+    const N = 70;
+    for (let i = 0; i < N; i++) {
+      const c = document.createElement('div');
+      c.textContent = set[(Math.random() * set.length) | 0];
+      c.style.position = 'fixed';
+      c.style.left = '50%';
+      c.style.top = '42%';
+      c.style.zIndex = 150;
+      c.style.fontSize = (16 + Math.random() * 22) + 'px';
+      c.style.pointerEvents = 'none';
+      document.body.appendChild(c);
+
+      const ang = Math.random() * Math.PI * 2;
+      const vel = 160 + Math.random() * 460;
+      const tx = Math.cos(ang) * vel;
+      const ty = Math.sin(ang) * vel - 120; // slight upward bias
+      const dur = 1100 + Math.random() * 1100;
+
+      c.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + tx + 'px), calc(-50% + ' + ty + 'px)) rotate(' + (Math.random()*720) + 'deg)', opacity: 0 }
+      ], { duration: dur, easing: 'cubic-bezier(0.12, 0.7, 0.25, 1)' });
+
+      setTimeout(() => c.remove(), dur);
+    }
+  }
+})();
+</script>
+</body>
+</html>
